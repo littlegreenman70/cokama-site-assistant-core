@@ -17,12 +17,12 @@ final class Diff {
 	 * Word segments between two texts.
 	 *
 	 * @param string $old Old text.
-	 * @param string $new New text.
+	 * @param string $new_text New text.
 	 * @return array<int,array{type:string,text:string}>
 	 */
-	public static function words( $old, $new ) {
+	public static function words( $old, $new_text ) {
 		$old = trim( (string) $old );
-		$new = trim( (string) $new );
+		$new = trim( (string) $new_text );
 		if ( $old === $new ) {
 			return '' === $old ? array() : array(
 				array(

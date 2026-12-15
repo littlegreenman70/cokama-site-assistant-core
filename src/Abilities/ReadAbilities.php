@@ -65,6 +65,7 @@ final class ReadAbilities {
 	 * @return array<string,mixed>|\WP_Error
 	 */
 	public function execute( $short, array $input, $user_id ) {
+		unset( $user_id );
 		switch ( (string) $short ) {
 			case 'site-info':
 				return $this->site_info();

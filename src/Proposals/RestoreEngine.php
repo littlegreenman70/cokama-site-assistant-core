@@ -212,6 +212,7 @@ final class RestoreEngine {
 	 * @return true|\WP_Error
 	 */
 	public function undo( array $proposal, array $undo, $user_id ) {
+		unset( $user_id );
 		$ability   = isset( $proposal['ability'] ) ? (string) $proposal['ability'] : '';
 		$target_id = isset( $proposal['target_id'] ) ? (int) $proposal['target_id'] : 0;
 		$after     = isset( $proposal['after'] ) && is_array( $proposal['after'] ) ? $proposal['after'] : array();

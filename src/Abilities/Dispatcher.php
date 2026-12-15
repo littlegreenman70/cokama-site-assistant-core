@@ -93,21 +93,21 @@ final class Dispatcher {
 		);
 
 		if ( Settings::is_disabled( $this->config ) ) {
-			return $this->reject( $user_id, (string) $name, 'disabled', $context );
+			return $this->reject( $user_id, (string) $name, 'disabled' );
 		}
 
 		if ( (int) $context['calls'] >= self::MAX_CALLS ) {
 			$short = AllowList::resolve( (string) $name );
-			return $this->reject( $user_id, '' !== $short ? $short : (string) $name, 'call_limit', $context );
+			return $this->reject( $user_id, '' !== $short ? $short : (string) $name, 'call_limit' );
 		}
 		++$context['calls'];
 
 		$short = AllowList::resolve( (string) $name );
 		if ( '' === $short ) {
-			return $this->reject( $user_id, (string) $name, 'not_allowed', $context );
+			return $this->reject( $user_id, (string) $name, 'not_allowed' );
 		}
 		if ( is_array( $context['ability_subset'] ) && ! in_array( $short, $context['ability_subset'], true ) ) {
-			return $this->reject( $user_id, $short, 'outside_prompt', $context );
+			return $this->reject( $user_id, $short, 'outside_prompt' );
 		}
 
 		if ( is_string( $args ) ) {
@@ -118,27 +118,27 @@ final class Dispatcher {
 			$args = array();
 		}
 		if ( ! is_array( $args ) ) {
-			return $this->reject( $user_id, $short, 'invalid_arguments', $context );
+			return $this->reject( $user_id, $short, 'invalid_arguments' );
 		}
 
 		$schemas = AllowList::schemas( $this->config );
 		$schema  = isset( $schemas[ $short ] ) ? $schemas[ $short ] : null;
 		if ( ! is_array( $schema ) ) {
-			return $this->reject( $user_id, $short, 'not_allowed', $context );
+			return $this->reject( $user_id, $short, 'not_allowed' );
 		}
 		$errors = SchemaValidator::validate( $args, $schema );
 		if ( ! empty( $errors ) ) {
-			return $this->reject( $user_id, $short, 'schema: ' . (string) $errors[0], $context );
+			return $this->reject( $user_id, $short, 'schema: ' . (string) $errors[0] );
 		}
 
 		$capability = Capabilities::can_use_ability( $short, $args, $user_id, $this->config );
 		if ( true !== $capability ) {
-			return $this->reject( $user_id, $short, 'capability: ' . (string) $capability, $context );
+			return $this->reject( $user_id, $short, 'capability: ' . (string) $capability );
 		}
 
 		if ( AllowList::is_proposal( $short ) ) {
 			if ( (int) $context['proposals'] >= self::MAX_PROPOSALS ) {
-				return $this->reject( $user_id, $short, 'proposal_limit', $context );
+				return $this->reject( $user_id, $short, 'proposal_limit' );
 			}
 			$created = $this->engine->create(
 				$short,
@@ -186,13 +186,12 @@ final class Dispatcher {
 	/**
 	 * Log a rejected call and return the generic "not allowed" answer.
 	 *
-	 * @param int                 $user_id User ID.
-	 * @param string              $name    Requested name.
-	 * @param string              $reason  Short reason code.
-	 * @param array<string,mixed> $context Context.
+	 * @param int    $user_id User ID.
+	 * @param string $name    Requested name.
+	 * @param string $reason  Short reason code.
 	 * @return array{ok:bool,error:string}
 	 */
-	private function reject( $user_id, $name, $reason, array &$context ) {
+	private function reject( $user_id, $name, $reason ) {
 		$clean = preg_replace( '/[^A-Za-z0-9_\-\/\.: #]/', '?', (string) $name );
 		$this->write_log( (int) $user_id, 'rejected', substr( $clean . ': ' . (string) $reason, 0, 200 ) );
 		return array(

@@ -463,9 +463,9 @@ final class ChatRunner {
 	 */
 	private function trim_history( array $rows ) {
 		$rows  = array_slice( array_values( $rows ), -self::MAX_HISTORY );
-		$cost  = static function ( array $list ) {
+		$cost  = static function ( array $items ) {
 			$total = 200;
-			foreach ( $list as $row ) {
+			foreach ( $items as $row ) {
 				$total += (int) ceil( strlen( (string) $row['content'] ) / 4 ) + 8;
 			}
 			return $total;

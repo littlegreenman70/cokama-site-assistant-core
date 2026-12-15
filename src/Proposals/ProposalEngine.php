@@ -423,7 +423,7 @@ final class ProposalEngine {
 	 */
 	public function apply( $id, $approver, array $overrides = array() ) {
 		if ( Settings::is_disabled( $this->config ) ) {
-			return new WP_Error( 'disabled', __( 'Cokama Site Assistant Pro is paused.', 'cokama-site-assistant' ) );
+			return new \WP_Error( 'disabled', __( 'Cokama Site Assistant Pro is paused.', 'cokama-site-assistant' ) );
 		}
 		$i18n     = $this->config->i18n();
 		$approver = (int) $approver;
@@ -809,7 +809,7 @@ final class ProposalEngine {
 	 */
 	public function reject( $id, $user_id ) {
 		if ( Settings::is_disabled( $this->config ) ) {
-			return new WP_Error( 'disabled', __( 'Cokama Site Assistant Pro is paused.', 'cokama-site-assistant' ) );
+			return new \WP_Error( 'disabled', __( 'Cokama Site Assistant Pro is paused.', 'cokama-site-assistant' ) );
 		}
 		$i18n     = $this->config->i18n();
 		$proposal = $this->proposals->get( (int) $id );
@@ -867,7 +867,7 @@ final class ProposalEngine {
 	 */
 	public function undo( $id, $user_id ) {
 		if ( Settings::is_disabled( $this->config ) ) {
-			return new WP_Error( 'disabled', __( 'Cokama Site Assistant Pro is paused.', 'cokama-site-assistant' ) );
+			return new \WP_Error( 'disabled', __( 'Cokama Site Assistant Pro is paused.', 'cokama-site-assistant' ) );
 		}
 		$i18n     = $this->config->i18n();
 		$proposal = $this->proposals->get( (int) $id );
