@@ -6,6 +6,7 @@
 - Added SEO adapters for Yoast SEO, Rank Math, SEOPress and All In One SEO.
 - Added proposal engine, target hashing, word diff, proposals table access and restore/undo engine with stale checks and the strict created-item delete rule.
 - Added chat runner, transcript wrapping, strict text formatter, system instruction, fake and WordPress 7.2 AI gateways, chat tables.
+- Kill switch and pause flag stop proposal apply, reject and undo as well as chat and prompts.
 - Rewrote the read-only grep test for the new write/delete/own-table rules and added unit tests for schema validation, allow-list, capabilities, diff, target hashes and chat helpers.
 
 ## Next (SA-03 / nightly review)

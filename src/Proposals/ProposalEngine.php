@@ -12,6 +12,7 @@ use Cokama\SiteAssistant\Core\Abilities\Capabilities;
 use Cokama\SiteAssistant\Core\Config;
 use Cokama\SiteAssistant\Core\Seo\SeoAdapter;
 use Cokama\SiteAssistant\Core\Seo\SeoAdapters;
+use Cokama\SiteAssistant\Core\Settings;
 use Cokama\SiteAssistant\Core\Storage\Log;
 
 /**
@@ -421,6 +422,9 @@ final class ProposalEngine {
 	 * @return array<string,mixed>|\WP_Error
 	 */
 	public function apply( $id, $approver, array $overrides = array() ) {
+		if ( Settings::is_disabled( $this->config ) ) {
+			return new WP_Error( 'disabled', __( 'Cokama Site Assistant Pro is paused.', 'cokama-site-assistant' ) );
+		}
 		$i18n     = $this->config->i18n();
 		$approver = (int) $approver;
 		$proposal = $this->proposals->get( (int) $id );
@@ -804,6 +808,9 @@ final class ProposalEngine {
 	 * @return array<string,mixed>|\WP_Error
 	 */
 	public function reject( $id, $user_id ) {
+		if ( Settings::is_disabled( $this->config ) ) {
+			return new WP_Error( 'disabled', __( 'Cokama Site Assistant Pro is paused.', 'cokama-site-assistant' ) );
+		}
 		$i18n     = $this->config->i18n();
 		$proposal = $this->proposals->get( (int) $id );
 		if ( null === $proposal ) {
@@ -859,6 +866,9 @@ final class ProposalEngine {
 	 * @return array<string,mixed>|\WP_Error
 	 */
 	public function undo( $id, $user_id ) {
+		if ( Settings::is_disabled( $this->config ) ) {
+			return new WP_Error( 'disabled', __( 'Cokama Site Assistant Pro is paused.', 'cokama-site-assistant' ) );
+		}
 		$i18n     = $this->config->i18n();
 		$proposal = $this->proposals->get( (int) $id );
 		if ( null === $proposal ) {

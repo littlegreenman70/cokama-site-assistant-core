@@ -10,3 +10,5 @@
 - `Runner::collect()` runs the security scanners without AI explanations, reports or log writes, used by the `run-security-prompt` read ability so only the explicit prompt call produces findings.
 - SEO adapters support Yoast SEO, Rank Math, SEOPress and All in One SEO by their documented post meta keys; the first active plugin is used and a proposal remembers the adapter slug it was created against.
 - No admin screens live in the library. All screens, abilities registration, menus and uninstall belong to the bundling plugin.
+- `ProposalEngine::apply()`, `reject()` and `undo()` honour `Settings::is_disabled()` so the pause flag and kill switch constants stop approvals, rejections and undo as well as chat and security prompts.
+- `composer.lock` is committed in both new repos, resolved with platform PHP 7.4.33.
