@@ -53,6 +53,20 @@ final class Config {
 	private $disclaimer_version;
 
 	/**
+	 * Extra sentence appended to the full disclaimer (used by Pro).
+	 *
+	 * @var string
+	 */
+	private $disclaimer_extra;
+
+	/**
+	 * Constants that act as a server-level kill switch.
+	 *
+	 * @var array<int,string>
+	 */
+	private $kill_switch_constants;
+
+	/**
 	 * Existing I18n helper.
 	 *
 	 * @var I18n|null
@@ -63,19 +77,23 @@ final class Config {
 	 * @param array<string,mixed> $args Config values.
 	 */
 	public function __construct( array $args = array() ) {
-		$defaults                 = array(
-			'prefix'             => 'cokama_sai',
-			'text_domain'        => 'cokama-site-assistant',
-			'version'            => '1.0.0',
-			'capability'         => 'manage_options',
-			'disclaimer_version' => '1',
+		$defaults                    = array(
+			'prefix'                => 'cokama_sai',
+			'text_domain'           => 'cokama-site-assistant',
+			'version'               => '1.0.0',
+			'capability'            => 'manage_options',
+			'disclaimer_version'    => '1',
+			'disclaimer_extra'      => '',
+			'kill_switch_constants' => array( self::KILL_SWITCH_CONSTANT ),
 		);
-		$args                     = array_merge( $defaults, $args );
-		$this->prefix             = (string) $args['prefix'];
-		$this->text_domain        = (string) $args['text_domain'];
-		$this->version            = (string) $args['version'];
-		$this->capability         = (string) $args['capability'];
-		$this->disclaimer_version = (string) $args['disclaimer_version'];
+		$args                        = array_merge( $defaults, $args );
+		$this->prefix                = (string) $args['prefix'];
+		$this->text_domain           = (string) $args['text_domain'];
+		$this->version               = (string) $args['version'];
+		$this->capability            = (string) $args['capability'];
+		$this->disclaimer_version    = (string) $args['disclaimer_version'];
+		$this->disclaimer_extra      = (string) $args['disclaimer_extra'];
+		$this->kill_switch_constants = array_values( array_filter( array_map( 'strval', (array) $args['kill_switch_constants'] ) ) );
 	}
 
 	/**
@@ -136,6 +154,15 @@ final class Config {
 	}
 
 	/**
+	 * Extra sentence appended to the full disclaimer.
+	 *
+	 * @return string
+	 */
+	public function disclaimer_extra() {
+		return $this->disclaimer_extra;
+	}
+
+	/**
 	 * Option name with prefix.
 	 *
 	 * @param string $name Short name.
@@ -162,6 +189,25 @@ final class Config {
 	 * @return bool
 	 */
 	public function is_constant_disabled() {
-		return defined( self::KILL_SWITCH_CONSTANT ) && (bool) constant( self::KILL_SWITCH_CONSTANT );
+		foreach ( $this->kill_switch_constants as $constant ) {
+			if ( defined( $constant ) && (bool) constant( $constant ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Name of the first active kill switch constant, or empty string.
+	 *
+	 * @return string
+	 */
+	public function active_kill_switch() {
+		foreach ( $this->kill_switch_constants as $constant ) {
+			if ( defined( $constant ) && (bool) constant( $constant ) ) {
+				return $constant;
+			}
+		}
+		return '';
 	}
 }

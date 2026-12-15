@@ -29,6 +29,9 @@ final class Settings {
 			'price_input_per_million'  => '',
 			'price_output_per_million' => '',
 			'remove_on_uninstall'      => false,
+			'allow_editors'            => false,
+			'exclude_private'          => true,
+			'excluded_post_types'      => array(),
 		);
 	}
 
@@ -57,7 +60,7 @@ final class Settings {
 		if ( $cap < 0 ) {
 			$cap = self::DEFAULT_CAP;
 		}
-		$price = static function ( $value ) {
+		$price    = static function ( $value ) {
 			if ( null === $value || '' === $value ) {
 				return '';
 			}
@@ -68,11 +71,23 @@ final class Settings {
 			$value = (float) $value;
 			return $value < 0 ? '' : (string) round( $value, 4 );
 		};
+		$excluded = array();
+		if ( isset( $input['excluded_post_types'] ) && is_array( $input['excluded_post_types'] ) ) {
+			foreach ( $input['excluded_post_types'] as $post_type ) {
+				$key = sanitize_key( (string) $post_type );
+				if ( '' !== $key ) {
+					$excluded[] = $key;
+				}
+			}
+		}
 		return array(
 			'monthly_cap_tokens'       => $cap,
 			'price_input_per_million'  => $price( isset( $input['price_input_per_million'] ) ? $input['price_input_per_million'] : '' ),
 			'price_output_per_million' => $price( isset( $input['price_output_per_million'] ) ? $input['price_output_per_million'] : '' ),
 			'remove_on_uninstall'      => ! empty( $input['remove_on_uninstall'] ),
+			'allow_editors'            => ! empty( $input['allow_editors'] ),
+			'exclude_private'          => ! empty( $input['exclude_private'] ),
+			'excluded_post_types'      => array_values( array_unique( $excluded ) ),
 		);
 	}
 

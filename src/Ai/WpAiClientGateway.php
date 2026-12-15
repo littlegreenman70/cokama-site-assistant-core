@@ -28,17 +28,12 @@ use Cokama\SiteAssistant\Core\Config;
 final class WpAiClientGateway implements AiGateway {
 
 	/**
-	 * Config.
+	 * Kept for call-site compatibility with the injected-config pattern.
 	 *
-	 * @var Config
+	 * @param Config|null $config Config.
 	 */
-	private $config;
-
-	/**
-	 * @param Config $config Config.
-	 */
-	public function __construct( Config $config ) {
-		$this->config = $config;
+	public function __construct( $config = null ) {
+		unset( $config );
 	}
 
 	/**

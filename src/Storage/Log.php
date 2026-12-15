@@ -67,6 +67,7 @@ final class Log {
 			model varchar(100) NOT NULL DEFAULT '',
 			duration_ms int(10) unsigned NOT NULL DEFAULT 0,
 			disclaimer_version varchar(20) NOT NULL DEFAULT '',
+			detail varchar(255) NOT NULL DEFAULT '',
 			PRIMARY KEY  (id),
 			KEY time (time),
 			KEY prompt (prompt)
@@ -99,6 +100,7 @@ final class Log {
 			'model'              => isset( $row['model'] ) ? substr( (string) $row['model'], 0, 100 ) : '',
 			'duration_ms'        => isset( $row['duration_ms'] ) ? max( 0, (int) $row['duration_ms'] ) : 0,
 			'disclaimer_version' => isset( $row['disclaimer_version'] ) ? substr( (string) $row['disclaimer_version'], 0, 20 ) : '',
+			'detail'             => isset( $row['detail'] ) ? substr( (string) $row['detail'], 0, 255 ) : '',
 		);
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Inserts one row into this plugin's own log table.
 		$inserted = $wpdb->insert( $this->table(), $data );

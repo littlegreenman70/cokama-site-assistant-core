@@ -30,7 +30,9 @@ final class Disclaimer {
 	 * @return string
 	 */
 	public static function full_text( Config $config ) {
-		return $config->i18n()->text( 'Use at your own peril. Cokama Site Assistant uses AI to explain the results of automatic checks. AI can be wrong, and automatic checks can\'t find every problem. Nothing in a report is a guarantee that your site is safe. Check every finding yourself, keep your own backups, and ask a developer before acting on anything you\'re unsure about. You use this plugin and its reports at your own risk.' );
+		$text  = $config->i18n()->text( 'Use at your own peril. Cokama Site Assistant uses AI to explain the results of automatic checks. AI can be wrong, and automatic checks can\'t find every problem. Nothing in a report is a guarantee that your site is safe. Check every finding yourself, keep your own backups, and ask a developer before acting on anything you\'re unsure about. You use this plugin and its reports at your own risk.' );
+		$extra = (string) $config->disclaimer_extra();
+		return '' === $extra ? $text : $text . ' ' . $extra;
 	}
 
 	/**
