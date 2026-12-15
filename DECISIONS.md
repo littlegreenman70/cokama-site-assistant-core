@@ -12,3 +12,9 @@
 - No admin screens live in the library. All screens, abilities registration, menus and uninstall belong to the bundling plugin.
 - `ProposalEngine::apply()`, `reject()` and `undo()` honour `Settings::is_disabled()` so the pause flag and kill switch constants stop approvals, rejections and undo as well as chat and security prompts.
 - `composer.lock` is committed in both new repos, resolved with platform PHP 7.4.33.
+
+## SA-03 (v1.2.21)
+- Prompt library prompts 4-18 live in code (`Prompts\Library`) and are read-only; only Pro jobs are stored. Dispatcher enforces each prompt's ability subset through `ability_subset` in context.
+- Added unique feature flag `features` (default all) so the free plugin can later run only the three security prompts without code changes.
+- Ported read-only health, link and accessibility checks into `Core\Checks\*` as self-contained runners with no remote HTTP for health and safe limited HEAD checks for links (max 200, 8s timeout, local/private hosts refused).
+- Added 3 read abilities (`health-check`, `link-check`, `accessibility-check`); allow-list now 18 abilities.

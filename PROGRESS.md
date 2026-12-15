@@ -13,3 +13,7 @@
 - Nightly review runs lint, compat, PHPStan, unit tests and check-suppressions.
 - Full WordPress integration coverage of the dispatcher, proposal apply and undo lives in `cokama-site-assistant-pro` tests, where the WordPress test library is installed.
 - Free plugin switches to this library in SA-03.
+
+## SA-03 (v1.2.21)
+- [x] Prompt library prompts 4-18 with ability subsets, structured inputs, batch runner for prompts 5 and 8, ported health/link/accessibility runners, weekly care report precomputed findings, feature flag.
+- [x] Unit tests PromptLibraryTest plus updated ability counts; touched unit tests green.
