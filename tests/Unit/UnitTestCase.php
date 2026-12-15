@@ -104,7 +104,7 @@ abstract class UnitTestCase extends TestCase {
 				array(
 					'prefix'             => 'cokama_sai',
 					'text_domain'        => 'cokama-site-assistant',
-					'version'            => '1.2.21',
+					'version'            => '1.2.22',
 					'capability'         => 'manage_options',
 					'disclaimer_version' => '1.0',
 				),
