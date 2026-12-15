@@ -82,6 +82,12 @@ final class ReadAbilities {
 				return $this->list_media( $input );
 			case 'read-media':
 				return $this->read_media( isset( $input['attachment_id'] ) ? (int) $input['attachment_id'] : 0 );
+			case 'health-check':
+				return ( new \Cokama\SiteAssistant\Core\Checks\Health\HealthRunner() )->run();
+			case 'link-check':
+				return ( new \Cokama\SiteAssistant\Core\Checks\Links\LinkRunner( $this->config ) )->run( $input );
+			case 'accessibility-check':
+				return ( new \Cokama\SiteAssistant\Core\Checks\Accessibility\AccessibilityRunner() )->run( $input );
 		}
 		return new \WP_Error( 'not_allowed', $this->config->i18n()->text( 'Not allowed.' ) );
 	}

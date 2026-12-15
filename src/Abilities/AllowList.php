@@ -34,6 +34,9 @@ final class AllowList {
 		'seo-scan',
 		'list-media',
 		'read-media',
+		'health-check',
+		'link-check',
+		'accessibility-check',
 	);
 
 	/**
@@ -248,6 +251,32 @@ final class AllowList {
 				'required'             => array( 'attachment_id' ),
 				'additionalProperties' => false,
 			),
+			'health-check'           => $empty,
+			'link-check'             => array(
+				'type'                 => 'object',
+				'properties'           => array(
+					'post_id'   => array(
+						'type'    => 'integer',
+						'minimum' => 1,
+					),
+					'max_links' => array(
+						'type'    => 'integer',
+						'minimum' => 1,
+						'maximum' => 200,
+					),
+				),
+				'additionalProperties' => false,
+			),
+			'accessibility-check'    => array(
+				'type'                 => 'object',
+				'properties'           => array(
+					'post_id' => array(
+						'type'    => 'integer',
+						'minimum' => 1,
+					),
+				),
+				'additionalProperties' => false,
+			),
 			'propose-content-update' => array(
 				'type'                 => 'object',
 				'properties'           => array(
@@ -416,6 +445,9 @@ final class AllowList {
 			'seo-scan'               => 'SEO scan',
 			'list-media'             => 'List media',
 			'read-media'             => 'Read media',
+			'health-check'           => 'Site health check',
+			'link-check'             => 'Broken links check',
+			'accessibility-check'    => 'Accessibility check',
 			'propose-content-update' => 'Update content',
 			'propose-new-draft'      => 'Create a new draft',
 			'propose-duplicate'      => 'Duplicate content as a draft',
@@ -445,6 +477,9 @@ final class AllowList {
 			'seo-scan'               => 'Check one post (post_id) or a page of posts for title and meta description length, missing image alt text, heading structure and thin content.',
 			'list-media'             => 'List images in the media library with file name, size, dimensions, alt text and where they are used.',
 			'read-media'             => 'Read one media item with file name, size, dimensions, alt text and where it is used.',
+			'health-check'           => 'Run the read-only site health check (PHP version, pending updates, memory, debug display, file editor, cron, object cache, inactive plugins, autoload and database size). Takes no arguments.',
+			'link-check'             => 'Extract links from published content and check up to 200 with safe HEAD requests, reporting broken and redirected links. Takes optional post_id and max_links.',
+			'accessibility-check'    => 'Run read-only content accessibility checks (missing alt text, heading order, vague link text, table headers and iframe titles). Takes optional post_id.',
 			'propose-content-update' => 'Propose a new title, content or excerpt for an existing post or page. This only creates a proposal a person must approve; it never changes the post.',
 			'propose-new-draft'      => 'Propose a new post or page as a draft. This only creates a proposal a person must approve.',
 			'propose-duplicate'      => 'Propose a duplicate of a post or page as a new draft, copying content, template, featured image, terms and SEO fields. This only creates a proposal a person must approve.',

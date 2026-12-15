@@ -57,9 +57,9 @@ final class AbilitiesCoreTest extends UnitTestCase {
 	}
 
 	public function test_allow_list_has_exact_read_and_proposal_sets() {
-		$this->assertCount( 8, AllowList::READ );
+		$this->assertCount( 11, AllowList::READ );
 		$this->assertCount( 7, AllowList::PROPOSALS );
-		$this->assertCount( 15, AllowList::shorts() );
+		$this->assertCount( 18, AllowList::shorts() );
 		foreach ( AllowList::PROPOSALS as $short ) {
 			$this->assertTrue( AllowList::is_proposal( $short ) );
 		}

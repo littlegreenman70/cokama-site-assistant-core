@@ -87,6 +87,7 @@ final class Dispatcher {
 				'chat_id'           => 0,
 				'message_id'        => 0,
 				'proposals_created' => array(),
+				'ability_subset'    => null,
 			),
 			$context
 		);
@@ -104,6 +105,9 @@ final class Dispatcher {
 		$short = AllowList::resolve( (string) $name );
 		if ( '' === $short ) {
 			return $this->reject( $user_id, (string) $name, 'not_allowed', $context );
+		}
+		if ( is_array( $context['ability_subset'] ) && ! in_array( $short, $context['ability_subset'], true ) ) {
+			return $this->reject( $user_id, $short, 'outside_prompt', $context );
 		}
 
 		if ( is_string( $args ) ) {

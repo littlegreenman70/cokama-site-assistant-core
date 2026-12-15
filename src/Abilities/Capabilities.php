@@ -135,6 +135,9 @@ final class Capabilities {
 		switch ( $short ) {
 			case 'site-info':
 			case 'run-security-prompt':
+			case 'health-check':
+			case 'link-check':
+			case 'accessibility-check':
 				return self::is_admin( $user_id ) ? true : 'editor_scope';
 
 			case 'list-content':

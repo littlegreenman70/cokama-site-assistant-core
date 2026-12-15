@@ -32,6 +32,8 @@ final class Settings {
 			'allow_editors'            => false,
 			'exclude_private'          => true,
 			'excluded_post_types'      => array(),
+			'business_name'            => '',
+			'logo_id'                  => 0,
 		);
 	}
 
@@ -88,6 +90,8 @@ final class Settings {
 			'allow_editors'            => ! empty( $input['allow_editors'] ),
 			'exclude_private'          => ! empty( $input['exclude_private'] ),
 			'excluded_post_types'      => array_values( array_unique( $excluded ) ),
+			'business_name'            => isset( $input['business_name'] ) ? sanitize_text_field( (string) $input['business_name'] ) : '',
+			'logo_id'                  => isset( $input['logo_id'] ) ? absint( $input['logo_id'] ) : 0,
 		);
 	}
 

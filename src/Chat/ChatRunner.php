@@ -17,6 +17,7 @@ use Cokama\SiteAssistant\Core\Disclaimer;
 use Cokama\SiteAssistant\Core\Proposals\Proposals;
 use Cokama\SiteAssistant\Core\Settings;
 use Cokama\SiteAssistant\Core\Storage\Log;
+use Cokama\SiteAssistant\Core\Storage\Reports;
 
 /**
  * Preflight, history trimming, the manual function-call loop, persistence
@@ -190,12 +191,13 @@ final class ChatRunner {
 	/**
 	 * Send one user message in a chat.
 	 *
-	 * @param int    $chat_id Existing chat ID, or 0 for a new chat.
-	 * @param string $message User message.
-	 * @param int    $user_id User ID.
+	 * @param int                 $chat_id Existing chat ID, or 0 for a new chat.
+	 * @param string              $message User message.
+	 * @param int                 $user_id User ID.
+	 * @param array<string,mixed> $options Optional allowed_abilities, title, report_prompt, report_extra.
 	 * @return array<string,mixed>|\WP_Error
 	 */
-	public function send( $chat_id, $message, $user_id ) {
+	public function send( $chat_id, $message, $user_id, array $options = array() ) {
 		$i18n    = $this->config->i18n();
 		$user_id = (int) $user_id;
 		$gate    = $this->preflight( $user_id );
@@ -224,7 +226,7 @@ final class ChatRunner {
 				return new \WP_Error( 'chat_not_found', $i18n->text( 'That chat could not be found.' ), array( 'status' => 404 ) );
 			}
 		} else {
-			$title   = function_exists( 'wp_trim_words' ) ? wp_trim_words( $message, 8, '' ) : mb_substr( $message, 0, 60, 'UTF-8' );
+			$title   = isset( $options['title'] ) && '' !== (string) $options['title'] ? (string) $options['title'] : ( function_exists( 'wp_trim_words' ) ? wp_trim_words( $message, 8, '' ) : mb_substr( $message, 0, 60, 'UTF-8' ) );
 			$chat_id = $chats->create_chat( $user_id, $title );
 			if ( $chat_id <= 0 ) {
 				return new \WP_Error( 'chat_create_failed', $i18n->text( 'A new chat could not be created.' ), array( 'status' => 500 ) );
@@ -256,6 +258,7 @@ final class ChatRunner {
 			'chat_id'           => $chat_id,
 			'message_id'        => 0,
 			'proposals_created' => array(),
+			'ability_subset'    => isset( $options['allowed_abilities'] ) ? array_values( array_map( 'strval', (array) $options['allowed_abilities'] ) ) : null,
 		);
 		$system     = SystemInstruction::text( $this->config );
 		$meter      = $this->meter();
@@ -272,10 +275,11 @@ final class ChatRunner {
 
 		while ( $rounds < Dispatcher::MAX_CALLS + 1 ) {
 			++$rounds;
-			$result      = $gateway->send( $system, $turns, AllowList::shorts(), 'auto' );
-			$tokens_in  += (int) $result->tokens_in;
-			$tokens_out += (int) $result->tokens_out;
-			$estimated   = $estimated || (bool) $result->estimated;
+			$ability_list = is_array( $context['ability_subset'] ) ? $context['ability_subset'] : AllowList::shorts();
+			$result       = $gateway->send( $system, $turns, $ability_list, 'auto' );
+			$tokens_in   += (int) $result->tokens_in;
+			$tokens_out  += (int) $result->tokens_out;
+			$estimated    = $estimated || (bool) $result->estimated;
 			if ( '' !== (string) $result->provider ) {
 				$provider = (string) $result->provider;
 			}
@@ -397,7 +401,34 @@ final class ChatRunner {
 			)
 		);
 
+		$report_id = 0;
+		if ( isset( $options['report_prompt'] ) && '' !== (string) $options['report_prompt'] ) {
+			$report_data = array(
+				'prompt'     => (string) $options['report_prompt'],
+				'overall'    => 'good',
+				'summary'    => $reply,
+				'ai'         => array(
+					'status'   => 'ok',
+					'provider' => $provider,
+					'model'    => $model,
+				),
+				'reply'      => $reply,
+				'proposals'  => count( $created ),
+				'tool_calls' => (int) $context['calls'],
+				'tokens_in'  => $tokens_in,
+				'tokens_out' => $tokens_out,
+				'inputs'     => isset( $options['inputs'] ) && is_array( $options['inputs'] ) ? $options['inputs'] : array(),
+			);
+			if ( isset( $options['findings'] ) && is_array( $options['findings'] ) ) {
+				$report_data['findings'] = $options['findings'];
+				$report_data['counts']   = \Cokama\SiteAssistant\Core\Reports\ReportBuilder::counts( $options['findings'] );
+				$report_data['overall']  = \Cokama\SiteAssistant\Core\Reports\ReportBuilder::overall( $options['findings'] );
+			}
+			$report_id = ( new Reports( $this->config ) )->save( $report_data, $user_id );
+		}
+
 		return array(
+			'report_id'         => (int) $report_id,
 			'chat_id'           => $chat_id,
 			'message_id'        => (int) $assistant_id,
 			'reply'             => $reply,

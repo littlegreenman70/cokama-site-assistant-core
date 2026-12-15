@@ -67,6 +67,13 @@ final class Config {
 	private $kill_switch_constants;
 
 	/**
+	 * Enabled feature set (security, chat, prompts, jobs).
+	 *
+	 * @var array<int,string>
+	 */
+	private $features;
+
+	/**
 	 * Existing I18n helper.
 	 *
 	 * @var I18n|null
@@ -85,6 +92,7 @@ final class Config {
 			'disclaimer_version'    => '1',
 			'disclaimer_extra'      => '',
 			'kill_switch_constants' => array( self::KILL_SWITCH_CONSTANT ),
+			'features'              => array( 'security', 'chat', 'prompts', 'jobs' ),
 		);
 		$args                        = array_merge( $defaults, $args );
 		$this->prefix                = (string) $args['prefix'];
@@ -94,6 +102,26 @@ final class Config {
 		$this->disclaimer_version    = (string) $args['disclaimer_version'];
 		$this->disclaimer_extra      = (string) $args['disclaimer_extra'];
 		$this->kill_switch_constants = array_values( array_filter( array_map( 'strval', (array) $args['kill_switch_constants'] ) ) );
+		$this->features              = array_values( array_filter( array_map( 'strval', (array) $args['features'] ) ) );
+	}
+
+	/**
+	 * Enabled features.
+	 *
+	 * @return array<int,string>
+	 */
+	public function features() {
+		return $this->features;
+	}
+
+	/**
+	 * Whether a feature is enabled.
+	 *
+	 * @param string $feature Feature name.
+	 * @return bool
+	 */
+	public function has_feature( $feature ) {
+		return in_array( (string) $feature, $this->features, true );
 	}
 
 	/**
