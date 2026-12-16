@@ -315,6 +315,66 @@ final class Runner {
 	}
 
 	/**
+	 * Collect findings for a prompt without the AI step, report or log.
+	 *
+	 * Used by the Pro run-security-prompt ability.
+	 *
+	 * @param string $prompt Prompt id.
+	 * @return array<int,array<string,mixed>>|\WP_Error
+	 */
+	public function collect( $prompt ) {
+		if ( ! Catalog::exists( $prompt ) ) {
+			return new \WP_Error( 'unknown_prompt', $this->config->i18n()->text( 'Unknown check.' ), array( 'status' => 400 ) );
+		}
+		$findings = array();
+		if ( 'updates' === $prompt ) {
+			$found = $this->updates()->run();
+		} elseif ( 'security' === $prompt ) {
+			$state = array();
+			$found = array();
+			for ( $i = 0; $i < 500; $i++ ) {
+				$batch = $this->security()->batch( $state );
+				foreach ( $batch['findings'] as $finding ) {
+					$found[] = $finding;
+				}
+				$state = $batch['state'];
+				if ( ! empty( $batch['done'] ) ) {
+					break;
+				}
+			}
+		} else {
+			$steps       = $this->malware_steps();
+			$scanner     = $this->malware();
+			$step_state  = array();
+			$total_steps = count( $steps );
+			$found       = array();
+			$step        = 0;
+			$safety      = 0;
+			while ( $step < $total_steps && $safety < 10000 ) {
+				++$safety;
+				$current = $steps[ $step ];
+				$key     = (string) $current['id'];
+				$method  = (string) $current['method'];
+				$sub     = isset( $step_state[ $key ] ) && is_array( $step_state[ $key ] ) ? $step_state[ $key ] : array();
+				$batch   = ( 'admins_batch' === $method || 'recent_core_batch' === $method ) ? $scanner->$method() : $scanner->$method( $sub );
+				foreach ( $batch['findings'] as $finding ) {
+					$found[] = $finding;
+				}
+				if ( ! empty( $batch['done'] ) ) {
+					++$step;
+					unset( $step_state[ $key ] );
+				} else {
+					$step_state[ $key ] = $batch['state'];
+				}
+			}
+		}
+		foreach ( (array) $found as $finding ) {
+			$findings[] = $finding instanceof Finding ? $finding->to_array() : (array) $finding;
+		}
+		return $findings;
+	}
+
+	/**
 	 * Run a whole prompt to completion (used by tests and smoke mode).
 	 *
 	 * @param string $prompt  Prompt id.

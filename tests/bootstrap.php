@@ -41,6 +41,18 @@ if ( 'integration' !== $cokama_sac_suite && ! function_exists( 'is_wp_error' ) )
 
 if ( 'integration' !== $cokama_sac_suite ) {
 	defined( 'ABSPATH' ) || define( 'ABSPATH', dirname( __DIR__ ) . '/tests/wordpress/wordpress/' );
+	if ( ! class_exists( 'WP_Query' ) ) {
+		class WP_Query {
+			/** @var array<int,mixed> */
+			public $posts = array();
+			/** @var array<int,mixed> */
+			public static $next_posts = array();
+			/** @param array<string,mixed> $args Query args. */
+			public function __construct( $args = array() ) {
+				$this->posts = self::$next_posts;
+			}
+		}
+	}
 }
 
 if ( 'integration' === $cokama_sac_suite ) {
